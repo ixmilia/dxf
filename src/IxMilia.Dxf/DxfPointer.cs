@@ -168,8 +168,7 @@ namespace IxMilia.Dxf
             var maxHandle = new DxfHandle(0x00);
             foreach (var item in file.GetFileItems().WhereNotNull())
             {
-                maxHandle = new DxfHandle(Math.Max(maxHandle.Value, item.Handle.Value));
-                maxHandle = GetMaxHandleFromChildren(maxHandle, item, visitedItems);
+                maxHandle = GetMaxHandle(maxHandle, item, visitedItems);
             }
 
             // assign new handles to be greater than max
@@ -189,20 +188,24 @@ namespace IxMilia.Dxf
             return nextPointer;
         }
 
-        private static DxfHandle GetMaxHandleFromChildren(DxfHandle parentMaxHandle, IDxfItemInternal item, HashSet<IDxfItemInternal> visitedItems)
+        private static DxfHandle GetMaxHandle(DxfHandle currentMaxHandle, IDxfItemInternal? item, HashSet<IDxfItemInternal> visitedItems)
         {
-            var nextMaxHandle = parentMaxHandle;
-            foreach (var child in item.GetPointers().Where(c => c.Item != null))
+            if (item is null || !visitedItems.Add(item))
             {
-                var childItem = child.Item as IDxfItemInternal;
-                if (childItem is not null)
-                {
-                    if (visitedItems.Add(childItem))
-                    {
-                        nextMaxHandle = new DxfHandle(Math.Max(nextMaxHandle.Value, childItem.Handle.Value));
-                        nextMaxHandle = GetMaxHandleFromChildren(nextMaxHandle, childItem, visitedItems);
-                    }
-                }
+                return currentMaxHandle;
+            }
+
+            var nextMaxHandle = new DxfHandle(Math.Max(currentMaxHandle.Value, item.Handle.Value));
+
+            // walk both pointers and child items so that every item that could be assigned a handle has its existing handle reserved
+            foreach (var child in item.GetPointers())
+            {
+                nextMaxHandle = GetMaxHandle(nextMaxHandle, child.Item as IDxfItemInternal, visitedItems);
+            }
+
+            foreach (var child in item.GetChildItems())
+            {
+                nextMaxHandle = GetMaxHandle(nextMaxHandle, child, visitedItems);
             }
 
             return nextMaxHandle;

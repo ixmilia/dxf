@@ -1839,6 +1839,74 @@ namespace IxMilia.Dxf.Test
             Assert.NotEqual(new DxfHandle(activeViewportDefaultHandleValue), file.ActiveViewPort!.Handle); // this auto-assigned value is now different
         }
 
+        [Theory]
+        [InlineData("block entity")]
+        [InlineData("view")]
+        [InlineData("ucs")]
+        public void ExistingHandlesOfChildItemsAreNotReassignedDuringSaveTest(string itemKind)
+        {
+            // these items are only reachable through `GetChildItems()`, not `GetPointers()`
+            var existingHandle = new DxfHandle(0x01);
+            var file = new DxfFile();
+            IDxfItemInternal item;
+            switch (itemKind)
+            {
+                case "block entity":
+                    var line = new DxfLine();
+                    var block = new DxfBlock("TEST");
+                    block.Entities.Add(line);
+                    file.Blocks.Add(block);
+                    item = line;
+                    break;
+                case "view":
+                    var view = new DxfView("TEST");
+                    file.Views.Add(view);
+                    item = view;
+                    break;
+                case "ucs":
+                    var ucs = new DxfUcs("TEST");
+                    file.UserCoordinateSystems.Add(ucs);
+                    item = ucs;
+                    break;
+                default:
+                    throw new ArgumentException(itemKind);
+            }
+
+            item.Handle = existingHandle;
+
+            using (var ms = new MemoryStream())
+            {
+                file.Save(ms);
+            }
+
+            Assert.Equal(existingHandle, item.Handle);
+
+            var allItems = new HashSet<IDxfItemInternal>();
+            void Gather(IDxfItemInternal? i)
+            {
+                if (i is not null && allItems.Add(i))
+                {
+                    foreach (var p in i.GetPointers())
+                    {
+                        Gather(p.Item as IDxfItemInternal);
+                    }
+
+                    foreach (var c in i.GetChildItems())
+                    {
+                        Gather(c);
+                    }
+                }
+            }
+
+            foreach (var fileItem in file.GetFileItems())
+            {
+                Gather(fileItem);
+            }
+
+            var itemsWithExistingHandle = allItems.Where(i => i.Handle == existingHandle).ToArray();
+            Assert.Same(item, Assert.Single(itemsWithExistingHandle));
+        }
+
         public static bool IsEntityOrDerived(Type type)
         {
             if (type == typeof(DxfEntity))

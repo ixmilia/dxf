@@ -1806,6 +1806,82 @@ namespace IxMilia.Dxf.Test
         }
 
         [Fact]
+        public void DuplicateHandlesAreRejectedWhenReadingTest()
+        {
+            var exception = Assert.Throws<DxfReadException>(() => Parse(
+                (0, "SECTION"),
+                (2, "ENTITIES"),
+                (0, "LINE"),
+                (5, "42"),
+                (0, "LINE"),
+                (5, "42"),
+                (0, "ENDSEC"),
+                (0, "EOF")
+            ));
+
+            Assert.Contains("Duplicate handle '42'", exception.Message);
+        }
+
+        [Fact]
+        public void DuplicateHandlesAreRejectedWhenSavingTest()
+        {
+            var file = new DxfFile();
+            file.Entities.Add(new DxfLine() { Handle = new DxfHandle(0x42) });
+            file.Entities.Add(new DxfLine() { Handle = new DxfHandle(0x42) });
+
+            using var ms = new MemoryStream();
+            var exception = Assert.Throws<InvalidOperationException>(() => file.Save(ms));
+
+            Assert.Contains("Duplicate handle '42'", exception.Message);
+        }
+
+        [Fact]
+        public void HandleOverflowIsRejectedWhenSavingTest()
+        {
+            var file = new DxfFile();
+            file.Entities.Add(new DxfLine() { Handle = new DxfHandle(ulong.MaxValue) });
+            file.Entities.Add(new DxfCircle() { Handle = new DxfHandle(0x5) });
+            file.Entities.Add(new DxfLine());
+
+            using var ms = new MemoryStream();
+            var exception = Assert.Throws<InvalidOperationException>(() => file.Save(ms));
+
+            Assert.Contains("maximum handle value", exception.Message);
+        }
+
+        [Fact]
+        public void NextAvailableHandleIsRespectedWhenSavingTest()
+        {
+            var file = new DxfFile();
+            file.Header.NextAvailableHandle = new DxfHandle(0x1000);
+            var line = new DxfLine();
+            file.Entities.Add(line);
+
+            using var ms = new MemoryStream();
+            file.Save(ms);
+
+            Assert.True(line.Handle.Value >= 0x1000);
+        }
+
+        [Fact]
+        public void UnboundPointerHandleIsReservedWhenSavingTest()
+        {
+            var file = new DxfFile();
+            var dictionary = new DxfDictionary();
+            dictionary.Add("missing", null);
+            var pointer = ((IDxfItemInternal)dictionary).GetPointers().Single();
+            pointer.Handle = new DxfHandle(0x10000);
+            file.Objects.Add(dictionary);
+
+            var line = new DxfLine();
+            file.Entities.Add(line);
+            using var ms = new MemoryStream();
+            file.Save(ms);
+
+            Assert.True(line.Handle.Value > pointer.Handle.Value);
+        }
+
+        [Fact]
         public void ExistingHandleValuesAreNotReassignedDuringSaveTest()
         {
             // capture the default handle value of the *ACTIVE viewport from an empty file

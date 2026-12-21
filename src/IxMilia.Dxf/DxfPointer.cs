@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using IxMilia.Dxf.Blocks;
 using IxMilia.Dxf.Entities;
 using IxMilia.Dxf.Extensions;
 using IxMilia.Dxf.Objects;
@@ -59,7 +60,19 @@ namespace IxMilia.Dxf
             {
                 if (item.Handle.HasValue)
                 {
-                    handleMap[item.Handle] = item;
+                    if (handleMap.TryGetValue(item.Handle, out var existingItem))
+                    {
+                        if (!IsBlockEndHandlePair(existingItem, item))
+                        {
+                            throw new DxfReadException(
+                                $"Duplicate handle '{item.Handle}' is used by both '{existingItem.GetType().Name}' and '{item.GetType().Name}'.",
+                                -1);
+                        }
+                    }
+                    else
+                    {
+                        handleMap.Add(item.Handle, item);
+                    }
                 }
 
                 foreach (var child in item.GetChildItems())
@@ -94,6 +107,11 @@ namespace IxMilia.Dxf
         {
             foreach (var child in item.GetPointers())
             {
+                if (item is DxfBlock block && child.Item is IDxfItemInternal endBlock && block.IsEndBlock(endBlock))
+                {
+                    continue;
+                }
+
                 if (handleMap.ContainsKey(child.Handle))
                 {
                     child.Item = handleMap[child.Handle];
@@ -166,14 +184,21 @@ namespace IxMilia.Dxf
 
             // find max handle
             var maxHandle = new DxfHandle(0x00);
+            var retainedHandles = new Dictionary<DxfHandle, IDxfItemInternal>();
             foreach (var item in file.GetFileItems().WhereNotNull())
             {
-                maxHandle = GetMaxHandle(maxHandle, item, visitedItems);
+                maxHandle = GetMaxHandle(maxHandle, item, visitedItems, retainedHandles);
             }
 
             // assign new handles to be greater than max
             visitedItems.Clear();
-            var nextPointer = new DxfHandle(maxHandle.Value + 1);
+            if (maxHandle.Value == ulong.MaxValue)
+            {
+                throw new InvalidOperationException("Cannot assign handles because the maximum handle value is already in use.");
+            }
+
+            var nextHandleValue = Math.Max(maxHandle.Value + 1, Math.Max(1UL, file.Header.NextAvailableHandle.Value));
+            var nextPointer = new DxfHandle(nextHandleValue);
             foreach (var item in file.GetFileItems().WhereNotNull())
             {
                 nextPointer = AssignHandles(item, nextPointer, default, visitedItems);
@@ -188,7 +213,11 @@ namespace IxMilia.Dxf
             return nextPointer;
         }
 
-        private static DxfHandle GetMaxHandle(DxfHandle currentMaxHandle, IDxfItemInternal? item, HashSet<IDxfItemInternal> visitedItems)
+        private static DxfHandle GetMaxHandle(
+            DxfHandle currentMaxHandle,
+            IDxfItemInternal? item,
+            HashSet<IDxfItemInternal> visitedItems,
+            Dictionary<DxfHandle, IDxfItemInternal> retainedHandles)
         {
             if (item is null || !visitedItems.Add(item))
             {
@@ -196,19 +225,45 @@ namespace IxMilia.Dxf
             }
 
             var nextMaxHandle = new DxfHandle(Math.Max(currentMaxHandle.Value, item.Handle.Value));
+            if (item.Handle.HasValue)
+            {
+                if (retainedHandles.TryGetValue(item.Handle, out var existingItem))
+                {
+                    if (!IsBlockEndHandlePair(existingItem, item))
+                    {
+                        throw new InvalidOperationException(
+                            $"Duplicate handle '{item.Handle}' is used by both '{existingItem.GetType().Name}' and '{item.GetType().Name}'.");
+                    }
+                }
+                else
+                {
+                    retainedHandles.Add(item.Handle, item);
+                }
+            }
 
             // walk both pointers and child items so that every item that could be assigned a handle has its existing handle reserved
             foreach (var child in item.GetPointers())
             {
-                nextMaxHandle = GetMaxHandle(nextMaxHandle, child.Item as IDxfItemInternal, visitedItems);
+                if (child.Handle.HasValue)
+                {
+                    nextMaxHandle = new DxfHandle(Math.Max(nextMaxHandle.Value, child.Handle.Value));
+                }
+
+                nextMaxHandle = GetMaxHandle(nextMaxHandle, child.Item as IDxfItemInternal, visitedItems, retainedHandles);
             }
 
             foreach (var child in item.GetChildItems())
             {
-                nextMaxHandle = GetMaxHandle(nextMaxHandle, child, visitedItems);
+                nextMaxHandle = GetMaxHandle(nextMaxHandle, child, visitedItems, retainedHandles);
             }
 
             return nextMaxHandle;
+        }
+
+        private static bool IsBlockEndHandlePair(IDxfItemInternal first, IDxfItemInternal second)
+        {
+            return (first is DxfBlock firstBlock && firstBlock.IsEndBlock(second))
+                || (second is DxfBlock secondBlock && secondBlock.IsEndBlock(first));
         }
 
         private static DxfHandle AssignHandles(IDxfItemInternal? item, DxfHandle nextHandle, DxfHandle ownerHandle, HashSet<IDxfItemInternal> visitedItems)
@@ -220,8 +275,14 @@ namespace IxMilia.Dxf
 
             if (!item.Handle.HasValue)
             {
+                if (nextHandle.Value == ulong.MaxValue)
+                {
+                    throw new InvalidOperationException("Cannot assign a handle because no representable next available handle would remain.");
+                }
+
+                var nextAvailableHandle = new DxfHandle(nextHandle.Value + 1);
                 item.Handle = new DxfHandle(nextHandle.Value);
-                nextHandle = new DxfHandle(nextHandle.Value + 1);
+                nextHandle = nextAvailableHandle;
             }
 
             if (!item.OwnerHandle.HasValue && ownerHandle.HasValue)

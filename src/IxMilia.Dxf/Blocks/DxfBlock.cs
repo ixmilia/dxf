@@ -63,6 +63,8 @@ namespace IxMilia.Dxf.Blocks
             set { _endBlockPointer.Item = value; }
         }
 
+        internal bool IsEndBlock(IDxfItemInternal item) => ReferenceEquals(EndBlock, item);
+
         public bool IsAnonymous
         {
             get { return DxfHelpers.GetFlag(Flags, 1); }

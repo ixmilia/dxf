@@ -1558,43 +1558,43 @@ namespace IxMilia.Dxf.Test
             Assert.Equal(expectedAppIds.Length, file.ApplicationIds.Count);
             foreach (var expected in expectedAppIds)
             {
-                Assert.Single(file.ApplicationIds.Where(x => string.Compare(x.Name, expected.ToUpperInvariant(), StringComparison.OrdinalIgnoreCase) == 0));
+                Assert.Single(file.ApplicationIds, appId => string.Compare(appId.Name, expected.ToUpperInvariant(), StringComparison.OrdinalIgnoreCase) == 0);
             }
 
             Assert.Equal(expectedBlockRecords.Length, file.BlockRecords.Count);
             foreach (var expected in expectedBlockRecords)
             {
-                Assert.Single(file.BlockRecords.Where(x => string.Compare(x.Name, expected.ToUpperInvariant(), StringComparison.OrdinalIgnoreCase) == 0));
+                Assert.Single(file.BlockRecords, blockRecord => string.Compare(blockRecord.Name, expected.ToUpperInvariant(), StringComparison.OrdinalIgnoreCase) == 0);
             }
 
             Assert.Equal(expectedDimStyles.Length, file.DimensionStyles.Count);
             foreach (var expected in expectedDimStyles)
             {
-                Assert.Single(file.DimensionStyles.Where(x => string.Compare(x.Name, expected.ToUpperInvariant(), StringComparison.OrdinalIgnoreCase) == 0));
+                Assert.Single(file.DimensionStyles, dimStyle => string.Compare(dimStyle.Name, expected.ToUpperInvariant(), StringComparison.OrdinalIgnoreCase) == 0);
             }
 
             Assert.Equal(expectedLineTypes.Length, file.LineTypes.Count);
             foreach (var expected in expectedLineTypes)
             {
-                Assert.Single(file.LineTypes.Where(x => string.Compare(x.Name, expected.ToUpperInvariant(), StringComparison.OrdinalIgnoreCase) == 0));
+                Assert.Single(file.LineTypes, lineType => string.Compare(lineType.Name, expected.ToUpperInvariant(), StringComparison.OrdinalIgnoreCase) == 0);
             }
 
             Assert.Equal(expectedStyles.Length, file.Styles.Count);
             foreach (var expected in expectedStyles)
             {
-                Assert.Single(file.Styles.Where(x => string.Compare(x.Name, expected.ToUpperInvariant(), StringComparison.OrdinalIgnoreCase) == 0));
+                Assert.Single(file.Styles, style => string.Compare(style.Name, expected.ToUpperInvariant(), StringComparison.OrdinalIgnoreCase) == 0);
             }
 
             Assert.Equal(expectedViewPorts.Length, file.ViewPorts.Count);
             foreach (var expected in expectedViewPorts)
             {
-                Assert.Single(file.ViewPorts.Where(x => string.Compare(x.Name, expected.ToUpperInvariant(), StringComparison.OrdinalIgnoreCase) == 0));
+                Assert.Single(file.ViewPorts, viewPort => string.Compare(viewPort.Name, expected.ToUpperInvariant(), StringComparison.OrdinalIgnoreCase) == 0);
             }
 
             Assert.Equal(expectedLayers.Length, file.Layers.Count);
             foreach (var expected in expectedLayers)
             {
-                Assert.Single(file.Layers.Where(x => string.Compare(x.Name, expected.ToUpperInvariant(), StringComparison.OrdinalIgnoreCase) == 0));
+                Assert.Single(file.Layers, layer => string.Compare(layer.Name, expected.ToUpperInvariant(), StringComparison.OrdinalIgnoreCase) == 0);
             }
         }
 
@@ -1671,7 +1671,7 @@ namespace IxMilia.Dxf.Test
             file.Entities.Add(line);
             file.Normalize();
 
-            Assert.Single(file.ApplicationIds.Where(a => a.Name == "some_application"));
+            Assert.Single(file.ApplicationIds, appId => appId.Name == "some_application");
         }
 
         [Fact]

@@ -93,7 +93,7 @@ EOF
             var styleItems = xdataPair.Value;
             Assert.Equal("DSTYLE", ((DxfXDataString)styleItems.First()).Value);
             var dataItems = (DxfXDataItemList)styleItems.Last();
-            Assert.Single(dataItems.Items.OfType<DxfXDataInteger>().Where(i => i.Value == 271));
+            Assert.Single(dataItems.Items.OfType<DxfXDataInteger>(), i => i.Value == 271);
         }
 
         protected void WaitForProcess(string fileName, string arguments)

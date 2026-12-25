@@ -257,5 +257,17 @@ namespace IxMilia.Dxf.Test
                 CultureInfo.CurrentCulture = existingCulture;
             }
         }
+
+        [Theory]
+        [InlineData(0b01010101_01010101_01010101_01010101, 0, 0b11111111, 0b01010101_01010101_01010101_11111111)] // set byte 0 to 1
+        [InlineData(0b01010101_01010101_01010101_01010101, 0, 0b00000000, 0b01010101_01010101_01010101_00000000)] // set byte 0 to 0
+        [InlineData(0b01010101_01010101_01010101_01010101, 1, 0b11111111, 0b01010101_01010101_11111111_01010101)] // set byte 1 to 1
+        [InlineData(0b01010101_01010101_01010101_01010101, 2, 0b11111111, 0b01010101_11111111_01010101_01010101)] // set byte 2 to 1
+        [InlineData(0b01010101_01010101_01010101_01010101, 3, 0b11111111, unchecked((int)0b11111111_01010101_01010101_01010101))] // set byte 3 to 1
+        public void WithByteTests(int originalValue, int byteToSet, byte newByte, int expectedValue)
+        {
+            var actualValue = DxfHelpers.WithByte(originalValue, byteToSet, newByte);
+            Assert.True(actualValue == expectedValue, $"Expected {expectedValue:X}, but got {actualValue:X}");
+        }
     }
 }

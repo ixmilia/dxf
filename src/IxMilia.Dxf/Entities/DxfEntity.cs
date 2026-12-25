@@ -218,6 +218,13 @@ namespace IxMilia.Dxf.Entities
         ConstantMultilineAttributeDefinition = 4
     }
 
+    public enum DxfEntityTransparencyType
+    {
+        ByLayer = 0,
+        ByBlock = 1,
+        ByAlpha = 2
+    }
+
     public abstract partial class DxfEntity : IDxfHasXData
     {
         internal List<DxfCodePair> InternalExcessCodePairs { get; } = new List<DxfCodePair>();
@@ -241,6 +248,32 @@ namespace IxMilia.Dxf.Entities
         }
 
         public byte[] PreviewImageData { get; set; }
+
+        public DxfEntityTransparencyType TransparencyType
+        {
+            get => (DxfEntityTransparencyType)DxfHelpers.GetByte(RawTransparency, 3);
+            set
+            {
+                RawTransparency = DxfHelpers.WithByte(RawTransparency, 3, (byte)value);
+                if (value != DxfEntityTransparencyType.ByAlpha)
+                {
+                    TransparencyLevel = 0;
+                }
+            }
+        }
+
+        public byte TransparencyLevel
+        {
+            get => DxfHelpers.GetByte(RawTransparency, 0);
+            set
+            {
+                RawTransparency = DxfHelpers.WithByte(RawTransparency, 0, value);
+                if (value != 0)
+                {
+                    TransparencyType = DxfEntityTransparencyType.ByAlpha;
+                }
+            }
+        }
 
         // the `Initialize()` method guarnatees everything has been set
 #pragma warning disable CS8618 // Non-nullable field must contain a non-null value when exiting constructor. Consider adding the 'required' modifier or declaring as nullable.

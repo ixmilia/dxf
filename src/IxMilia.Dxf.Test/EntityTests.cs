@@ -1092,12 +1092,12 @@ namespace IxMilia.Dxf.Test
         public void WriteLineTest()
         {
             EnsureFileContainsEntity(new DxfLine(new DxfPoint(1, 2, 3), new DxfPoint(4, 5, 6))
-                {
-                    Color = DxfColor.FromIndex(7),
-                    Layer = "bar",
-                    Thickness = 7,
-                    ExtrusionDirection = new DxfVector(8, 9, 10)
-                },
+            {
+                Color = DxfColor.FromIndex(7),
+                Layer = "bar",
+                Thickness = 7,
+                ExtrusionDirection = new DxfVector(8, 9, 10)
+            },
                 DxfAcadVersion.R13,
                 (0, "LINE"),
                 (5, "#"),
@@ -1462,7 +1462,7 @@ namespace IxMilia.Dxf.Test
                 (73, 1), // line spacing style
                 (44, 1.0), // line spacing factor
                 (90, 0), // background fill setting
-                // note, no 420, 430, 63, 441
+                         // note, no 420, 430, 63, 441
                 (75, 0) // column type
             );
         }
@@ -1865,9 +1865,9 @@ namespace IxMilia.Dxf.Test
         {
             var hatch = (DxfHatch)Entity("HATCH",
                 (77, 1), // IsPatternDoubled, specified before pattern definition
-                // pattern definition start
+                         // pattern definition start
                 (78, 2), // line count
-                // line 1 start
+                         // line 1 start
                 (53, 1.0), // angle
                 (43, 2.0), // base point
                 (44, 3.0),
@@ -1898,7 +1898,7 @@ namespace IxMilia.Dxf.Test
             Assert.Equal(3.0, line1.BasePoint.Y);
             Assert.Equal(4.0, line1.Offset.X);
             Assert.Equal(5.0, line1.Offset.Y);
-            AssertArrayEqual(new [] { 6.0, 7.0 }, line1.DashLengths.ToArray());
+            AssertArrayEqual(new[] { 6.0, 7.0 }, line1.DashLengths.ToArray());
 
             var line2 = hatch.PatternDefinitionLines[1];
             Assert.Equal(8.0, line2.Angle);
@@ -1906,7 +1906,7 @@ namespace IxMilia.Dxf.Test
             Assert.Equal(10.0, line2.BasePoint.Y);
             Assert.Equal(11.0, line2.Offset.X);
             Assert.Equal(12.0, line2.Offset.Y);
-            AssertArrayEqual(new [] { 13.0, 14.0 }, line2.DashLengths.ToArray());
+            AssertArrayEqual(new[] { 13.0, 14.0 }, line2.DashLengths.ToArray());
         }
 
         [Fact]
@@ -1934,9 +1934,9 @@ namespace IxMilia.Dxf.Test
             EnsureFileContainsEntity(hatch,
                 DxfAcadVersion.R14,
                 (77, 1), // IsPatternDoubled, specified before pattern definition
-                // pattern definition start
+                         // pattern definition start
                 (78, 2), // line count
-                // line 1 start
+                         // line 1 start
                 (53, 1.0), // angle
                 (43, 2.0), // base point
                 (44, 3.0),
@@ -2004,7 +2004,7 @@ namespace IxMilia.Dxf.Test
                 (30, 99.0),
                 (71, 1), // IsAssociative, specified before boundary paths
                 (91, 2), // boundary path count
-                // first boundary path
+                         // first boundary path
                 (92, 3), // external polyline boundary type
                 (72, 1), // has bulge
                 (73, 1), // is closed
@@ -2020,7 +2020,7 @@ namespace IxMilia.Dxf.Test
                 // second boundary path
                 (92, 8), // non polyline text box
                 (93, 4), // edge count
-                // first edge
+                         // first edge
                 (72, 1), // linear edge
                 (10, 1.0), // start point
                 (20, 2.0),
@@ -2034,7 +2034,7 @@ namespace IxMilia.Dxf.Test
                 (50, 4.0), // start angle
                 (51, 5.0), // end angle
                 (73, 1), // is counter clockwise
-                // third edge
+                         // third edge
                 (72, 3), // elliptical edge
                 (10, 1.0), // center
                 (20, 2.0),
@@ -2044,7 +2044,7 @@ namespace IxMilia.Dxf.Test
                 (50, 6.0), // start angle
                 (51, 7.0), // end angle
                 (73, 1), // is counter clockwise
-                // fourth edge
+                         // fourth edge
                 (72, 4), // spline edge
                 (94, 2), // degree
                 (73, 1), // is rational
@@ -2069,7 +2069,7 @@ namespace IxMilia.Dxf.Test
                 (13, 15.0), // end tangent
                 (23, 16.0),
                 (97, 0), // boundary object handles
-                // HatchStyle, specified after boundary paths
+                         // HatchStyle, specified after boundary paths
                 (75, 2)
             );
             Assert.Equal(new DxfPoint(97.0, 98.0, 99.0), hatch.ElevationPoint); // specified before boundary paths, shares codes with edge data
@@ -2184,7 +2184,7 @@ namespace IxMilia.Dxf.Test
                 DxfAcadVersion.R14,
                 (71, 1), // IsAssociative, specified before boundary paths
                 (91, 2), // boundary path count
-                // first boundary path
+                         // first boundary path
                 (92, 2), // polyline boundary type
                 (72, 1), // has bulge
                 (73, 1), // is closed
@@ -2200,7 +2200,7 @@ namespace IxMilia.Dxf.Test
                 // second boundary path
                 (92, 8), // non polyline text box
                 (93, 4), // edge count
-                // first edge
+                         // first edge
                 (72, 1), // linear edge
                 (10, 1.0), // start point
                 (20, 2.0),
@@ -2214,7 +2214,7 @@ namespace IxMilia.Dxf.Test
                 (50, 4.0), // start angle
                 (51, 5.0), // end angle
                 (73, 1), // is counter clockwise
-                // third edge
+                         // third edge
                 (72, 3), // elliptical edge
                 (10, 1.0), // center
                 (20, 2.0),
@@ -2224,7 +2224,7 @@ namespace IxMilia.Dxf.Test
                 (50, 6.0), // start angle
                 (51, 7.0), // end angle
                 (73, 1), // is counter clockwise
-                // fourth edge
+                         // fourth edge
                 (72, 4), // spline edge
                 (94, 2), // degree
                 (73, 1), // is rational
@@ -2249,7 +2249,7 @@ namespace IxMilia.Dxf.Test
                 (13, 15.0), // end tangent
                 (23, 16.0),
                 (97, 0), // boundary object handles
-                // HatchStyle, specified after boundary paths
+                         // HatchStyle, specified after boundary paths
                 (75, 2)
             );
         }
@@ -2280,6 +2280,33 @@ namespace IxMilia.Dxf.Test
             Assert.Empty(hatch.BoundaryPaths);
             Assert.Empty(hatch.PatternDefinitionLines);
             Assert.Equal(42.0, hatch.PixelSize);
+        }
+
+        [Fact]
+        public void EntityTransparencyTest()
+        {
+            var entity = new DxfLine();
+
+            // check default
+            Assert.Equal(DxfEntityTransparencyType.ByLayer, entity.TransparencyType);
+            Assert.Equal(0, entity.TransparencyLevel);
+            AssertHexEqual(0b00000000_00000000_00000000_00000000, entity.RawTransparency);
+
+            // set transparency, type is updated
+            entity.TransparencyLevel = 128;
+            Assert.Equal(DxfEntityTransparencyType.ByAlpha, entity.TransparencyType);
+            Assert.Equal(128, entity.TransparencyLevel);
+            AssertHexEqual(0b00000010_00000000_00000000_10000000, entity.RawTransparency);
+
+            // set type, transparency is updated
+            entity.TransparencyType = DxfEntityTransparencyType.ByBlock;
+            Assert.Equal(0, entity.TransparencyLevel);
+            AssertHexEqual(0b00000001_00000000_00000000_00000000, entity.RawTransparency);
+        }
+
+        private static void AssertHexEqual(int expected, int actual)
+        {
+            Assert.Equal(expected.ToString("B8"), actual.ToString("B8"));
         }
     }
 }
